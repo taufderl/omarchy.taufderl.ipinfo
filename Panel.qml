@@ -8,11 +8,14 @@ Panel {
     moduleName: "taufderl.ipinfo"
     manageIpc: false
 
-    // Text here uses Color.popups.text, not root.barForeground: this panel
-    // renders on Color.popups.background (see KeyboardPanel), a different
-    // surface than the bar. barForeground is tuned for the bar's own
-    // background and can go low-contrast against the popup surface on
-    // themes with bar transparency enabled.
+    // bar.barForeground (the base Panel's root.barForeground) is tuned for
+    // the bar's own background and went invisible against this popup's
+    // surface on some themes. Color.popups.text — nominally the "correct"
+    // token for a popup surface — also came out invisible here, for reasons
+    // not worth chasing further. bar.foreground is what tadl.homeserver
+    // uses for the same purpose and is proven to work, so this mirrors that.
+    readonly property color contentForeground: root.bar ? root.bar.foreground : Color.foreground
+    readonly property color contentUrgent: root.bar ? root.bar.urgent : Color.urgent
 
     property var anchorItem: null
     property var hostWidget: null
@@ -75,7 +78,7 @@ Panel {
                     Text {
                         width: parent.width - refreshLabel.width - Style.space(8)
                         text: "🌐 IP Info"
-                        color: Color.popups.text
+                        color: root.contentForeground
                         font.family: root.bar ? root.bar.fontFamily : Style.font.family
                         font.pixelSize: Style.font.subtitle
                         font.bold: true
@@ -85,7 +88,7 @@ Panel {
                     Text {
                         id: refreshLabel
                         text: root.loading ? "⏳" : "⟳"
-                        color: Color.popups.text
+                        color: root.contentForeground
                         font.pixelSize: Style.font.subtitle
 
                         MouseArea {
@@ -100,7 +103,7 @@ Panel {
                     visible: root.lastError.length > 0
                     width: parent.width
                     text: root.lastError
-                    color: Color.urgent
+                    color: root.contentUrgent
                     font.pixelSize: 11
                     wrapMode: Text.WordWrap
                 }
@@ -109,7 +112,7 @@ Panel {
                 Text {
                     width: parent.width
                     text: "Public IP"
-                    color: Color.popups.text
+                    color: root.contentForeground
                     opacity: 0.7
                     font.pixelSize: 11
                     font.bold: true
@@ -119,7 +122,7 @@ Panel {
                     visible: !root.publicInfo && !root.publicInfoV6 && !root.loading && !root.loadingV6
                     width: parent.width
                     text: "Not fetched yet."
-                    color: Color.popups.text
+                    color: root.contentForeground
                     opacity: 0.7
                     font.pixelSize: 13
                 }
@@ -136,7 +139,7 @@ Panel {
                         Text {
                             width: parent.width - publicCopyBtn.width - Style.space(6)
                             text: root.publicInfo ? root.publicInfo.ip || "" : ""
-                            color: Color.popups.text
+                            color: root.contentForeground
                             font.family: root.bar ? root.bar.fontFamily : Style.font.family
                             font.pixelSize: 14
                             font.bold: true
@@ -148,7 +151,7 @@ Panel {
                             visible: root.publicInfo && !!root.publicInfo.ip
                             iconText: "󰆏"
                             tooltipText: "Copy public IP"
-                            foreground: Color.popups.text
+                            foreground: root.contentForeground
                             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
                             onClicked: root.copyToClipboard(root.publicInfo ? (root.publicInfo.ip || "") : "")
                         }
@@ -158,7 +161,7 @@ Panel {
                         width: parent.width
                         visible: root.loadingV6
                         text: "Checking for public IPv6…"
-                        color: Color.popups.text
+                        color: root.contentForeground
                         opacity: 0.6
                         font.pixelSize: 12
                     }
@@ -171,7 +174,7 @@ Panel {
                         Text {
                             width: parent.width - publicV6CopyBtn.width - Style.space(6)
                             text: root.publicInfoV6 ? root.publicInfoV6.ip || "" : ""
-                            color: Color.popups.text
+                            color: root.contentForeground
                             font.family: root.bar ? root.bar.fontFamily : Style.font.family
                             font.pixelSize: 12
                             font.bold: true
@@ -182,7 +185,7 @@ Panel {
                             id: publicV6CopyBtn
                             iconText: "󰆏"
                             tooltipText: "Copy public IPv6"
-                            foreground: Color.popups.text
+                            foreground: root.contentForeground
                             fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
                             onClicked: root.copyToClipboard(root.publicInfoV6 ? (root.publicInfoV6.ip || "") : "")
                         }
@@ -192,7 +195,7 @@ Panel {
                         width: parent.width
                         visible: !root.publicInfoV6 && !root.loadingV6
                         text: "No public IPv6 detected."
-                        color: Color.popups.text
+                        color: root.contentForeground
                         opacity: 0.6
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
@@ -204,7 +207,7 @@ Panel {
                         text: root.publicInfo
                             ? [root.publicInfo.city, root.publicInfo.region, root.publicInfo.country].filter(function(s) { return s && s.length > 0 }).join(", ")
                             : ""
-                        color: Color.popups.text
+                        color: root.contentForeground
                         opacity: 0.85
                         font.pixelSize: 13
                         topPadding: Style.space(4)
@@ -215,7 +218,7 @@ Panel {
                         width: parent.width
                         visible: root.publicInfo && !!root.publicInfo.org
                         text: root.publicInfo ? (root.publicInfo.org || "") : ""
-                        color: Color.popups.text
+                        color: root.contentForeground
                         opacity: 0.7
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
@@ -225,7 +228,7 @@ Panel {
                 Text {
                     width: parent.width
                     text: "Public IP data: ipinfo.io"
-                    color: Color.popups.text
+                    color: root.contentForeground
                     opacity: 0.5
                     font.pixelSize: 10
                     wrapMode: Text.WordWrap
@@ -234,7 +237,7 @@ Panel {
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: Color.popups.text
+                    color: root.contentForeground
                     opacity: 0.1
                 }
 
@@ -242,7 +245,7 @@ Panel {
                 Text {
                     width: parent.width
                     text: "Local interfaces"
-                    color: Color.popups.text
+                    color: root.contentForeground
                     opacity: 0.7
                     font.pixelSize: 11
                     font.bold: true
@@ -252,7 +255,7 @@ Panel {
                     visible: root.interfaces.length === 0
                     width: parent.width
                     text: "No interfaces found."
-                    color: Color.popups.text
+                    color: root.contentForeground
                     opacity: 0.7
                     font.pixelSize: 13
                 }
@@ -279,7 +282,7 @@ Panel {
 
                             Text {
                                 text: ifaceBlock.iface.name
-                                color: Color.popups.text
+                                color: root.contentForeground
                                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                                 font.pixelSize: 13
                                 font.bold: true
@@ -296,7 +299,7 @@ Panel {
                                 Text {
                                     width: parent.width - addrCopyBtn.width - Style.space(6)
                                     text: modelData.address
-                                    color: Color.popups.text
+                                    color: root.contentForeground
                                     opacity: 0.85
                                     font.family: root.bar ? root.bar.fontFamily : Style.font.family
                                     font.pixelSize: 12
@@ -307,7 +310,7 @@ Panel {
                                     id: addrCopyBtn
                                     iconText: "󰆏"
                                     tooltipText: "Copy address"
-                                    foreground: Color.popups.text
+                                    foreground: root.contentForeground
                                     fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
                                     onClicked: root.copyToClipboard(modelData.address)
                                 }

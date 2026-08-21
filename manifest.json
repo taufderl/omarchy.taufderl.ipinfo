@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "taufderl.ipinfo",
   "name": "IP Info",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "author": "taufderl",
   "license": "MIT",
   "description": "Shows local network interface IP addresses and looks up your public IPv4/IPv6 via ipinfo.io.",
