@@ -11,6 +11,14 @@ Docker-created interfaces (`docker0`, `br-*`, `veth*`) are hidden by
 default. If your network has no IPv6 connectivity, the panel just says so
 under "IPv6" — that's expected and not treated as an error.
 
+## Requires
+
+- `ip` (iproute2) — reads local interface addresses, read-only, no network access.
+- `wl-copy` (wl-clipboard) — writes an address to the clipboard when you click
+  its copy button.
+
+Both ship by default on Omarchy. No other external dependencies.
+
 ## Data sources
 
 - **Local addresses**: `ip -j addr show` (iproute2's JSON output), run
