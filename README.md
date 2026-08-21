@@ -13,6 +13,11 @@ Docker-created interfaces (`docker0`, `br-*`, `veth*`) are hidden by
 default. If your network has no IPv6 connectivity, the panel just says so
 under "IPv6" — that's expected and not treated as an error.
 
+![IP Info panel showing example data](preview.png)
+
+*(addresses shown are RFC 5737/3849/5398 documentation examples, not a real
+machine's data)*
+
 ## Requires
 
 - `ip` (iproute2) — reads local interface addresses, read-only, no network access.
