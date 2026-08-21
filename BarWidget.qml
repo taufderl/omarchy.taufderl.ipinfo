@@ -14,6 +14,7 @@ BarWidget {
     readonly property int pollSeconds: Number(root.setting("pollSeconds", 300)) || 300
     readonly property bool showLoopback: root.setting("showLoopback", false) === true
     readonly property bool showIPv6: root.setting("showIPv6", true) !== false
+    readonly property bool showDocker: root.setting("showDocker", false) === true
 
     property var interfaces: []
     property var publicInfo: null
@@ -97,7 +98,8 @@ BarWidget {
             onStreamFinished: {
                 root.interfaces = IPInfo.parseInterfaces(text, {
                     showLoopback: root.showLoopback,
-                    showIPv6: root.showIPv6
+                    showIPv6: root.showIPv6,
+                    showDocker: root.showDocker
                 })
             }
         }
@@ -132,9 +134,7 @@ BarWidget {
         id: button
         anchors.fill: parent
         bar: root.bar
-        text: "🌐 " + (root.publicInfo && root.publicInfo.ip
-            ? root.publicInfo.ip
-            : (root.loading ? "…" : (root.lastError ? "⚠" : "–")))
+        text: "🌐"
         tooltipText: root.lastError.length > 0
             ? root.lastError
             : (root.publicInfo

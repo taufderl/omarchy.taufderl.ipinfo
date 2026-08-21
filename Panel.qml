@@ -96,93 +96,6 @@ Panel {
                     wrapMode: Text.WordWrap
                 }
 
-                // ---- Local interfaces --------------------------------
-                Text {
-                    width: parent.width
-                    text: "Local interfaces"
-                    color: root.barForeground
-                    opacity: 0.7
-                    font.pixelSize: 11
-                    font.bold: true
-                }
-
-                Text {
-                    visible: root.interfaces.length === 0
-                    width: parent.width
-                    text: "No interfaces found."
-                    color: root.barForeground
-                    opacity: 0.7
-                    font.pixelSize: 13
-                }
-
-                Repeater {
-                    model: root.interfaces
-
-                    Column {
-                        id: ifaceBlock
-                        width: content.width
-                        spacing: Style.space(2)
-                        property var iface: modelData
-
-                        Row {
-                            spacing: Style.space(6)
-
-                            Rectangle {
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: ifaceBlock.iface.up ? "#50fa7b" : "#6272a4"
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            Text {
-                                text: ifaceBlock.iface.name
-                                color: root.barForeground
-                                font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                                font.pixelSize: 13
-                                font.bold: true
-                            }
-                        }
-
-                        Repeater {
-                            model: ifaceBlock.iface.addresses
-
-                            Row {
-                                width: ifaceBlock.width
-                                spacing: Style.space(6)
-
-                                Text {
-                                    width: parent.width - addrCopyBtn.width - Style.space(6)
-                                    text: modelData.address
-                                    color: root.barForeground
-                                    opacity: 0.85
-                                    font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                                    font.pixelSize: 13
-                                    elide: Text.ElideRight
-                                    verticalAlignment: Text.AlignVCenter
-                                    height: addrCopyBtn.height
-                                }
-
-                                PanelActionButton {
-                                    id: addrCopyBtn
-                                    iconText: "󰆏"
-                                    tooltipText: "Copy address"
-                                    foreground: root.barForeground
-                                    fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
-                                    onClicked: root.copyToClipboard(modelData.address)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: 1
-                    color: root.barForeground
-                    opacity: 0.1
-                }
-
                 // ---- Public IP ----------------------------------------
                 Text {
                     width: parent.width
@@ -263,6 +176,93 @@ Panel {
                     opacity: 0.5
                     font.pixelSize: 10
                     wrapMode: Text.WordWrap
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: root.barForeground
+                    opacity: 0.1
+                }
+
+                // ---- Local interfaces --------------------------------
+                Text {
+                    width: parent.width
+                    text: "Local interfaces"
+                    color: root.barForeground
+                    opacity: 0.7
+                    font.pixelSize: 11
+                    font.bold: true
+                }
+
+                Text {
+                    visible: root.interfaces.length === 0
+                    width: parent.width
+                    text: "No interfaces found."
+                    color: root.barForeground
+                    opacity: 0.7
+                    font.pixelSize: 13
+                }
+
+                Repeater {
+                    model: root.interfaces
+
+                    Column {
+                        id: ifaceBlock
+                        width: content.width
+                        spacing: Style.space(2)
+                        property var iface: modelData
+
+                        Row {
+                            spacing: Style.space(6)
+
+                            Rectangle {
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: ifaceBlock.iface.up ? "#50fa7b" : "#6272a4"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                text: ifaceBlock.iface.name
+                                color: root.barForeground
+                                font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                                font.pixelSize: 13
+                                font.bold: true
+                            }
+                        }
+
+                        Repeater {
+                            model: ifaceBlock.iface.addresses
+
+                            Row {
+                                width: ifaceBlock.width
+                                spacing: Style.space(6)
+
+                                Text {
+                                    width: parent.width - addrCopyBtn.width - Style.space(6)
+                                    text: modelData.address
+                                    color: root.barForeground
+                                    opacity: 0.85
+                                    font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                    verticalAlignment: Text.AlignVCenter
+                                    height: addrCopyBtn.height
+                                }
+
+                                PanelActionButton {
+                                    id: addrCopyBtn
+                                    iconText: "󰆏"
+                                    tooltipText: "Copy address"
+                                    foreground: root.barForeground
+                                    fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+                                    onClicked: root.copyToClipboard(modelData.address)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

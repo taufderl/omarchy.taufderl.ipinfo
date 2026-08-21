@@ -12,12 +12,24 @@
 
 var PUBLIC_IP_URL = "https://ipinfo.io/json"
 
+// Docker creates docker0/br-<id> bridges and a veth<id> pair per running
+// container; none of them are useful "which local IP am I on" info, so
+// they're filtered out by default.
+// veth ifnames from `ip -j addr` occasionally carry an "@ifN" peer-index
+// suffix (matching plain `ip addr`'s "veth1a2b3c@if12" rendering).
+var DOCKER_IFACE_PATTERN = /^(docker\d*|br-[0-9a-f]+|veth[0-9a-f]*)(@if\d+)?$/i
+
+function isDockerInterface(name) {
+    return DOCKER_IFACE_PATTERN.test(String(name || ""))
+}
+
 // addr_info entries carry family "inet" / "inet6"; everything else
 // (link-local scope, etc.) is left in so the caller can filter.
 function parseInterfaces(jsonText, opts) {
     opts = opts || {}
     var showLoopback = opts.showLoopback === true
     var showIPv6 = opts.showIPv6 !== false
+    var showDocker = opts.showDocker === true
 
     var raw
     try {
@@ -32,6 +44,7 @@ function parseInterfaces(jsonText, opts) {
         var link = raw[i]
         var isLoopback = Array.isArray(link.flags) && link.flags.indexOf("LOOPBACK") !== -1
         if (isLoopback && !showLoopback) continue
+        if (isDockerInterface(link.ifname) && !showDocker) continue
 
         var addrInfo = link.addr_info || []
         var addresses = []

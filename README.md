@@ -3,9 +3,11 @@
 A bar widget for the Omarchy Quattro shell that shows your local network
 interface IP addresses and your public IP.
 
-Click the bar item to open a panel listing every local interface with its
-addresses, plus your public IP and rough geolocation. Every address has a
-copy button next to it (via `wl-copy`).
+The bar item is just an icon (🌐) — no address is shown in the bar itself.
+Click it to open a panel with your public IP and rough geolocation at the
+top, followed by every local interface and its addresses. Every address has
+a copy button next to it (via `wl-copy`). Docker-created interfaces
+(`docker0`, `br-*`, `veth*`) are hidden by default.
 
 ## Data sources
 
@@ -33,6 +35,7 @@ Settings are edited through Setup → Plugins (or directly in
 | `pollSeconds` | How often to re-scan interfaces and re-query ipinfo.io | `300` |
 | `showLoopback` | Include the loopback interface (`lo`) | `false` |
 | `showIPv6` | Include IPv6 addresses | `true` |
+| `showDocker` | Include Docker-created interfaces (`docker0`, `br-*`, `veth*`) | `false` |
 
 Move it around the bar with:
 
