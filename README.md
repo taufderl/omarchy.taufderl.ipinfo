@@ -4,7 +4,8 @@ A bar widget for the Omarchy Quattro shell that shows your local network
 interface IP addresses and your public IP.
 
 Click the bar item to open a panel listing every local interface with its
-addresses, plus your public IP and rough geolocation.
+addresses, plus your public IP and rough geolocation. Every address has a
+copy button next to it (via `wl-copy`).
 
 ## Data sources
 

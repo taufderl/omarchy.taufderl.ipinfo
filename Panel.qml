@@ -32,8 +32,10 @@ Panel {
         return false
     }
 
-    function addressLine(iface) {
-        return iface.addresses.map(function(a) { return a.address }).join(", ")
+    function copyToClipboard(value) {
+        var text = String(value || "")
+        if (text === "") return
+        Util.execDetached("printf %s " + Util.shellQuote(text) + " | wl-copy")
     }
 
     KeyboardPanel {
@@ -116,25 +118,60 @@ Panel {
                 Repeater {
                     model: root.interfaces
 
-                    Row {
+                    Column {
+                        id: ifaceBlock
                         width: content.width
-                        spacing: Style.space(6)
+                        spacing: Style.space(2)
+                        property var iface: modelData
 
-                        Rectangle {
-                            width: 8
-                            height: 8
-                            radius: 4
-                            color: modelData.up ? "#50fa7b" : "#6272a4"
-                            anchors.verticalCenter: parent.verticalCenter
+                        Row {
+                            spacing: Style.space(6)
+
+                            Rectangle {
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: ifaceBlock.iface.up ? "#50fa7b" : "#6272a4"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                text: ifaceBlock.iface.name
+                                color: root.barForeground
+                                font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                                font.pixelSize: 13
+                                font.bold: true
+                            }
                         }
 
-                        Text {
-                            width: parent.width - 14
-                            text: modelData.name + "  " + root.addressLine(modelData)
-                            color: root.barForeground
-                            font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                            font.pixelSize: 13
-                            wrapMode: Text.WordWrap
+                        Repeater {
+                            model: ifaceBlock.iface.addresses
+
+                            Row {
+                                width: ifaceBlock.width
+                                spacing: Style.space(6)
+
+                                Text {
+                                    width: parent.width - addrCopyBtn.width - Style.space(6)
+                                    text: modelData.address
+                                    color: root.barForeground
+                                    opacity: 0.85
+                                    font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                    verticalAlignment: Text.AlignVCenter
+                                    height: addrCopyBtn.height
+                                }
+
+                                PanelActionButton {
+                                    id: addrCopyBtn
+                                    iconText: "󰆏"
+                                    tooltipText: "Copy address"
+                                    foreground: root.barForeground
+                                    fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+                                    onClicked: root.copyToClipboard(modelData.address)
+                                }
+                            }
                         }
                     }
                 }
@@ -170,13 +207,30 @@ Panel {
                     width: parent.width
                     spacing: Style.space(2)
 
-                    Text {
+                    Row {
                         width: parent.width
-                        text: root.publicInfo ? root.publicInfo.ip || "" : ""
-                        color: root.barForeground
-                        font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                        font.pixelSize: 15
-                        font.bold: true
+                        spacing: Style.space(6)
+
+                        Text {
+                            width: parent.width - publicCopyBtn.width - Style.space(6)
+                            text: root.publicInfo ? root.publicInfo.ip || "" : ""
+                            color: root.barForeground
+                            font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                            font.pixelSize: 15
+                            font.bold: true
+                            verticalAlignment: Text.AlignVCenter
+                            height: publicCopyBtn.height
+                        }
+
+                        PanelActionButton {
+                            id: publicCopyBtn
+                            visible: root.publicInfo && !!root.publicInfo.ip
+                            iconText: "󰆏"
+                            tooltipText: "Copy public IP"
+                            foreground: root.barForeground
+                            fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+                            onClicked: root.copyToClipboard(root.publicInfo ? (root.publicInfo.ip || "") : "")
+                        }
                     }
 
                     Text {
