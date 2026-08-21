@@ -16,6 +16,9 @@ Panel {
     property bool loading: false
     property string lastError: ""
 
+    property var publicInfoV6: null
+    property bool loadingV6: false
+
     signal refreshRequested()
 
     function open() {
@@ -107,7 +110,7 @@ Panel {
                 }
 
                 Text {
-                    visible: !root.publicInfo && !root.loading
+                    visible: !root.publicInfo && !root.publicInfoV6 && !root.loading && !root.loadingV6
                     width: parent.width
                     text: "Not fetched yet."
                     color: root.barForeground
@@ -116,7 +119,7 @@ Panel {
                 }
 
                 Column {
-                    visible: root.publicInfo !== null
+                    visible: root.publicInfo !== null || root.publicInfoV6 !== null
                     width: parent.width
                     spacing: Style.space(2)
 
@@ -164,6 +167,61 @@ Panel {
                         text: root.publicInfo ? (root.publicInfo.org || "") : ""
                         color: root.barForeground
                         opacity: 0.7
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        width: parent.width
+                        text: "IPv6"
+                        color: root.barForeground
+                        opacity: 0.5
+                        font.pixelSize: 10
+                        font.bold: true
+                        topPadding: Style.space(4)
+                    }
+
+                    Text {
+                        width: parent.width
+                        visible: root.loadingV6
+                        text: "Checking for IPv6…"
+                        color: root.barForeground
+                        opacity: 0.6
+                        font.pixelSize: 12
+                    }
+
+                    Row {
+                        width: parent.width
+                        visible: root.publicInfoV6 !== null
+                        spacing: Style.space(6)
+
+                        Text {
+                            width: parent.width - publicV6CopyBtn.width - Style.space(6)
+                            text: root.publicInfoV6 ? root.publicInfoV6.ip || "" : ""
+                            color: root.barForeground
+                            font.family: root.bar ? root.bar.fontFamily : Style.font.family
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                            height: publicV6CopyBtn.height
+                        }
+
+                        PanelActionButton {
+                            id: publicV6CopyBtn
+                            iconText: "󰆏"
+                            tooltipText: "Copy public IPv6"
+                            foreground: root.barForeground
+                            fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+                            onClicked: root.copyToClipboard(root.publicInfoV6 ? (root.publicInfoV6.ip || "") : "")
+                        }
+                    }
+
+                    Text {
+                        width: parent.width
+                        visible: !root.publicInfoV6 && !root.loadingV6
+                        text: "No public IPv6 detected."
+                        color: root.barForeground
+                        opacity: 0.6
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
                     }

@@ -4,13 +4,17 @@
 // IP Info — data model
 //
 // Local addresses come from `ip -j addr show` (iproute2's JSON output),
-// run as a one-shot Process by BarWidget.qml. Public IP/geolocation
-// comes from the free https://ipinfo.io/json endpoint — no API token
-// required for the basic response, but it's rate-limited, so keep
-// pollSeconds reasonable (30s+).
+// run as a one-shot Process by BarWidget.qml. Public IP/geolocation comes
+// from the free ipinfo.io JSON endpoints — no API token required for the
+// basic response, but they're rate-limited, so keep pollSeconds reasonable
+// (30s+). v6.ipinfo.io is a separate AAAA-only hostname that only answers
+// over IPv6, which is how it reports the caller's public IPv6 address
+// specifically instead of whichever family the OS happened to route
+// ipinfo.io through; on an IPv4-only network it simply fails to connect.
 // ---------------------------------------------------------------------
 
-var PUBLIC_IP_URL = "https://ipinfo.io/json"
+var PUBLIC_IP_URL_V4 = "https://ipinfo.io/json"
+var PUBLIC_IP_URL_V6 = "https://v6.ipinfo.io/json"
 
 // Docker creates docker0/br-<id> bridges and a veth<id> pair per running
 // container; none of them are useful "which local IP am I on" info, so
@@ -80,16 +84,16 @@ function firstIPv4(interfaces) {
     return ""
 }
 
-function fetchPublicInfo(callback) {
+function fetchJson(url, hostLabel, callback) {
     var xhr = new XMLHttpRequest()
     var settled = false
-    xhr.open("GET", PUBLIC_IP_URL)
+    xhr.open("GET", url)
     xhr.setRequestHeader("Accept", "application/json")
     xhr.timeout = 8000
     xhr.ontimeout = function() {
         if (settled) return
         settled = true
-        callback(null, "ipinfo.io request timed out")
+        callback(null, hostLabel + " request timed out")
     }
     xhr.onreadystatechange = function() {
         if (xhr.readyState === XMLHttpRequest.DONE) {
@@ -99,12 +103,20 @@ function fetchPublicInfo(callback) {
                 try {
                     callback(JSON.parse(xhr.responseText), null)
                 } catch (e) {
-                    callback(null, "Failed to parse ipinfo.io response")
+                    callback(null, "Failed to parse " + hostLabel + " response")
                 }
             } else {
-                callback(null, "ipinfo.io error (" + xhr.status + ")")
+                callback(null, hostLabel + " error (" + xhr.status + ")")
             }
         }
     }
     xhr.send()
+}
+
+function fetchPublicInfo(callback) {
+    fetchJson(PUBLIC_IP_URL_V4, "ipinfo.io", callback)
+}
+
+function fetchPublicInfoV6(callback) {
+    fetchJson(PUBLIC_IP_URL_V6, "v6.ipinfo.io", callback)
 }

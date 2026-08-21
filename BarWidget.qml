@@ -21,6 +21,10 @@ BarWidget {
     property bool loading: false
     property string lastError: ""
 
+    property var publicInfoV6: null
+    property bool loadingV6: false
+    property string lastErrorV6: ""
+
     readonly property string primaryIPv4: IPInfo.firstIPv4(root.interfaces)
 
     readonly property bool opened: panelLoader.item
@@ -55,6 +59,8 @@ BarWidget {
         panelLoader.item.publicInfo = Qt.binding(function() { return root.publicInfo })
         panelLoader.item.loading = Qt.binding(function() { return root.loading })
         panelLoader.item.lastError = Qt.binding(function() { return root.lastError })
+        panelLoader.item.publicInfoV6 = Qt.binding(function() { return root.publicInfoV6 })
+        panelLoader.item.loadingV6 = Qt.binding(function() { return root.loadingV6 })
     }
 
     function refreshInterfaces() {
@@ -75,9 +81,27 @@ BarWidget {
         })
     }
 
+    // v6.ipinfo.io only answers over IPv6, so failing here is the normal,
+    // unremarkable case on an IPv4-only network — errors are tracked but
+    // never surfaced as loudly as the v4 fetch's.
+    function refreshPublicInfoV6() {
+        root.loadingV6 = true
+        IPInfo.fetchPublicInfoV6(function(info, error) {
+            root.loadingV6 = false
+            if (info) {
+                root.publicInfoV6 = info
+                root.lastErrorV6 = ""
+            } else {
+                root.publicInfoV6 = null
+                root.lastErrorV6 = error || "Failed to reach v6.ipinfo.io"
+            }
+        })
+    }
+
     function refresh() {
         refreshInterfaces()
         refreshPublicInfo()
+        refreshPublicInfoV6()
     }
 
     implicitWidth: button.implicitWidth
@@ -140,6 +164,7 @@ BarWidget {
             : (root.publicInfo
                 ? "Public: " + root.publicInfo.ip +
                   (root.publicInfo.city ? " (" + root.publicInfo.city + ", " + root.publicInfo.country + ")" : "") +
+                  (root.publicInfoV6 ? "\nPublic IPv6: " + root.publicInfoV6.ip : "") +
                   (root.primaryIPv4 ? "\nLocal: " + root.primaryIPv4 : "")
                 : "Fetching IP info…")
         onPressed: function(buttonCode) {

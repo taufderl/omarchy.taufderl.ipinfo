@@ -4,20 +4,29 @@ A bar widget for the Omarchy Quattro shell that shows your local network
 interface IP addresses and your public IP.
 
 The bar item is just an icon (🌐) — no address is shown in the bar itself.
-Click it to open a panel with your public IP and rough geolocation at the
-top, followed by every local interface and its addresses. Every address has
-a copy button next to it (via `wl-copy`). Docker-created interfaces
-(`docker0`, `br-*`, `veth*`) are hidden by default.
+Click it to open a panel with your public IPv4 and IPv6 (with rough
+geolocation) at the top, followed by every local interface and its
+addresses. Every address has a copy button next to it (via `wl-copy`).
+Docker-created interfaces (`docker0`, `br-*`, `veth*`) are hidden by
+default. If your network has no IPv6 connectivity, the panel just says so
+under "IPv6" — that's expected and not treated as an error.
 
 ## Data sources
 
 - **Local addresses**: `ip -j addr show` (iproute2's JSON output), run
   locally — nothing leaves the machine for this part.
-- **Public IP**: [`https://ipinfo.io/json`](https://ipinfo.io/json), a free,
-  unauthenticated endpoint that returns your public IP plus a rough
+- **Public IPv4**: [`https://ipinfo.io/json`](https://ipinfo.io/json), a
+  free, unauthenticated endpoint that returns your public IP plus a rough
   geolocation (city/region/country) and network org, based on the
-  connection making the request. No API token is used. ipinfo.io's free
-  tier is rate-limited, so keep `pollSeconds` at 30 or above.
+  connection making the request. No API token is used.
+- **Public IPv6**: [`https://v6.ipinfo.io/json`](https://v6.ipinfo.io/json),
+  the same service on an AAAA-only hostname, so it only ever answers over
+  IPv6 and reports your public IPv6 address specifically rather than
+  whichever family the OS happened to route `ipinfo.io` through. Fails to
+  connect (silently, no error shown) on an IPv4-only network — that's
+  normal.
+- ipinfo.io's free tier is rate-limited, so keep `pollSeconds` at 30 or
+  above.
 
 ## Install
 
