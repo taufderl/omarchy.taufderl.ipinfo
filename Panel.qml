@@ -132,10 +132,9 @@ Panel {
                             text: root.publicInfo ? root.publicInfo.ip || "" : ""
                             color: root.barForeground
                             font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                            font.pixelSize: 15
+                            font.pixelSize: 14
                             font.bold: true
-                            verticalAlignment: Text.AlignVCenter
-                            height: publicCopyBtn.height
+                            wrapMode: Text.WrapAnywhere
                         }
 
                         PanelActionButton {
@@ -151,40 +150,8 @@ Panel {
 
                     Text {
                         width: parent.width
-                        visible: root.publicInfo && (root.publicInfo.city || root.publicInfo.region || root.publicInfo.country)
-                        text: root.publicInfo
-                            ? [root.publicInfo.city, root.publicInfo.region, root.publicInfo.country].filter(function(s) { return s && s.length > 0 }).join(", ")
-                            : ""
-                        color: root.barForeground
-                        opacity: 0.85
-                        font.pixelSize: 13
-                        wrapMode: Text.WordWrap
-                    }
-
-                    Text {
-                        width: parent.width
-                        visible: root.publicInfo && !!root.publicInfo.org
-                        text: root.publicInfo ? (root.publicInfo.org || "") : ""
-                        color: root.barForeground
-                        opacity: 0.7
-                        font.pixelSize: 12
-                        wrapMode: Text.WordWrap
-                    }
-
-                    Text {
-                        width: parent.width
-                        text: "IPv6"
-                        color: root.barForeground
-                        opacity: 0.5
-                        font.pixelSize: 10
-                        font.bold: true
-                        topPadding: Style.space(4)
-                    }
-
-                    Text {
-                        width: parent.width
                         visible: root.loadingV6
-                        text: "Checking for IPv6…"
+                        text: "Checking for public IPv6…"
                         color: root.barForeground
                         opacity: 0.6
                         font.pixelSize: 12
@@ -200,10 +167,9 @@ Panel {
                             text: root.publicInfoV6 ? root.publicInfoV6.ip || "" : ""
                             color: root.barForeground
                             font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
-                            height: publicV6CopyBtn.height
+                            font.pixelSize: 12
+                            font.bold: true
+                            wrapMode: Text.WrapAnywhere
                         }
 
                         PanelActionButton {
@@ -222,6 +188,29 @@ Panel {
                         text: "No public IPv6 detected."
                         color: root.barForeground
                         opacity: 0.6
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        width: parent.width
+                        visible: root.publicInfo && (root.publicInfo.city || root.publicInfo.region || root.publicInfo.country)
+                        text: root.publicInfo
+                            ? [root.publicInfo.city, root.publicInfo.region, root.publicInfo.country].filter(function(s) { return s && s.length > 0 }).join(", ")
+                            : ""
+                        color: root.barForeground
+                        opacity: 0.85
+                        font.pixelSize: 13
+                        topPadding: Style.space(4)
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        width: parent.width
+                        visible: root.publicInfo && !!root.publicInfo.org
+                        text: root.publicInfo ? (root.publicInfo.org || "") : ""
+                        color: root.barForeground
+                        opacity: 0.7
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
                     }
@@ -304,10 +293,8 @@ Panel {
                                     color: root.barForeground
                                     opacity: 0.85
                                     font.family: root.bar ? root.bar.fontFamily : Style.font.family
-                                    font.pixelSize: 13
-                                    elide: Text.ElideRight
-                                    verticalAlignment: Text.AlignVCenter
-                                    height: addrCopyBtn.height
+                                    font.pixelSize: 12
+                                    wrapMode: Text.WrapAnywhere
                                 }
 
                                 PanelActionButton {
