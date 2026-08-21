@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "taufderl.ipinfo",
+  "name": "IP Info",
+  "version": "1.0.0",
+  "author": "taufderl",
+  "license": "MIT",
+  "description": "Shows local network interface IP addresses and looks up your public IP via ipinfo.io.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "IP Info",
+    "description": "Local interface IPs plus a public IP lookup from ipinfo.io",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "schema": [
+      {
+        "key": "pollSeconds",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "description": "How often local interfaces are re-scanned and ipinfo.io is re-queried.",
+        "min": 30,
+        "max": 3600,
+        "step": 30,
+        "defaultValue": 300
+      },
+      {
+        "key": "showLoopback",
+        "type": "boolean",
+        "label": "Show loopback (lo)",
+        "defaultValue": false
+      },
+      {
+        "key": "showIPv6",
+        "type": "boolean",
+        "label": "Show IPv6 addresses",
+        "defaultValue": true
+      }
+    ]
+  }
+}

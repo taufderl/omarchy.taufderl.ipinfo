@@ -1,0 +1,46 @@
+# IP Info
+
+A bar widget for the Omarchy Quattro shell that shows your local network
+interface IP addresses and your public IP.
+
+Click the bar item to open a panel listing every local interface with its
+addresses, plus your public IP and rough geolocation.
+
+## Data sources
+
+- **Local addresses**: `ip -j addr show` (iproute2's JSON output), run
+  locally — nothing leaves the machine for this part.
+- **Public IP**: [`https://ipinfo.io/json`](https://ipinfo.io/json), a free,
+  unauthenticated endpoint that returns your public IP plus a rough
+  geolocation (city/region/country) and network org, based on the
+  connection making the request. No API token is used. ipinfo.io's free
+  tier is rate-limited, so keep `pollSeconds` at 30 or above.
+
+## Install
+
+```sh
+omarchy plugin add https://github.com/taufderl/ipinfo.git --enable
+```
+
+## Configure
+
+Settings are edited through Setup → Plugins (or directly in
+`~/.config/omarchy/shell.json` on the widget's `bar.layout` entry):
+
+| Setting | Description | Default |
+|---|---|---|
+| `pollSeconds` | How often to re-scan interfaces and re-query ipinfo.io | `300` |
+| `showLoopback` | Include the loopback interface (`lo`) | `false` |
+| `showIPv6` | Include IPv6 addresses | `true` |
+
+Move it around the bar with:
+
+```sh
+omarchy bar move taufderl.ipinfo --section right
+```
+
+## Remove
+
+```sh
+omarchy plugin remove taufderl.ipinfo
+```
