@@ -31,7 +31,7 @@ under "IPv6" — that's expected and not treated as an error.
 ## Install
 
 ```sh
-omarchy plugin add https://github.com/taufderl/ipinfo.git --enable
+omarchy plugin add git@github.com:taufderl/omarchy.taufderl.ipinfo.git --enable
 ```
 
 ## Configure
