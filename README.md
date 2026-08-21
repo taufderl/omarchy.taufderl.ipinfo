@@ -3,7 +3,9 @@
 A bar widget for the Omarchy Quattro shell that shows your local network
 interface IP addresses and your public IP.
 
-The bar item is just an icon (🌐) — no address is shown in the bar itself.
+The bar item is just an icon — a Nerd Font glyph (`md-earth`), themed like
+every other Omarchy bar icon, rather than a fixed-color emoji — with no
+address shown in the bar itself.
 Click it to open a panel with your public IPv4 and IPv6 (with rough
 geolocation) at the top, followed by every local interface and its
 addresses. Every address has a copy button next to it (via `wl-copy`).

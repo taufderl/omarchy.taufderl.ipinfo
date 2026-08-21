@@ -158,7 +158,7 @@ BarWidget {
         id: button
         anchors.fill: parent
         bar: root.bar
-        text: "🌐"
+        text: "󰇧"
         tooltipText: root.lastError.length > 0
             ? root.lastError
             : (root.publicInfo
