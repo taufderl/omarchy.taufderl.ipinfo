@@ -139,6 +139,7 @@ Panel {
                         Text {
                             width: parent.width - publicCopyBtn.width - Style.space(6)
                             text: root.publicInfo ? root.publicInfo.ip || "" : ""
+                            textFormat: Text.PlainText
                             color: root.contentForeground
                             font.family: root.bar ? root.bar.fontFamily : Style.font.family
                             font.pixelSize: 14
@@ -174,6 +175,7 @@ Panel {
                         Text {
                             width: parent.width - publicV6CopyBtn.width - Style.space(6)
                             text: root.publicInfoV6 ? root.publicInfoV6.ip || "" : ""
+                            textFormat: Text.PlainText
                             color: root.contentForeground
                             font.family: root.bar ? root.bar.fontFamily : Style.font.family
                             font.pixelSize: 12
@@ -207,6 +209,7 @@ Panel {
                         text: root.publicInfo
                             ? [root.publicInfo.city, root.publicInfo.region, root.publicInfo.country].filter(function(s) { return s && s.length > 0 }).join(", ")
                             : ""
+                        textFormat: Text.PlainText
                         color: root.contentForeground
                         opacity: 0.85
                         font.pixelSize: 13
@@ -218,6 +221,7 @@ Panel {
                         width: parent.width
                         visible: root.publicInfo && !!root.publicInfo.org
                         text: root.publicInfo ? (root.publicInfo.org || "") : ""
+                        textFormat: Text.PlainText
                         color: root.contentForeground
                         opacity: 0.7
                         font.pixelSize: 12
