@@ -12,6 +12,7 @@ BarWidget {
     // (see Bar.qml's injectProps), never individual properties, so each
     // value has to be pulled out (and defaulted) via the base's setting().
     readonly property int pollSeconds: Number(root.setting("pollSeconds", 300)) || 300
+    readonly property bool showPublicIP: root.setting("showPublicIP", true) !== false
     readonly property bool showLoopback: root.setting("showLoopback", false) === true
     readonly property bool showIPv6: root.setting("showIPv6", true) !== false
     readonly property bool showDocker: root.setting("showDocker", false) === true
@@ -61,6 +62,7 @@ BarWidget {
         panelLoader.item.lastError = Qt.binding(function() { return root.lastError })
         panelLoader.item.publicInfoV6 = Qt.binding(function() { return root.publicInfoV6 })
         panelLoader.item.loadingV6 = Qt.binding(function() { return root.loadingV6 })
+        panelLoader.item.showPublicIP = Qt.binding(function() { return root.showPublicIP })
     }
 
     function refreshInterfaces() {
@@ -69,6 +71,8 @@ BarWidget {
     }
 
     function refreshPublicInfo() {
+        if (!root.showPublicIP) return
+        if (root.loading) return
         root.loading = true
         IPInfo.fetchPublicInfo(function(info, error) {
             root.loading = false
@@ -85,6 +89,8 @@ BarWidget {
     // unremarkable case on an IPv4-only network — errors are tracked but
     // never surfaced as loudly as the v4 fetch's.
     function refreshPublicInfoV6() {
+        if (!root.showPublicIP) return
+        if (root.loadingV6) return
         root.loadingV6 = true
         IPInfo.fetchPublicInfoV6(function(info, error) {
             root.loadingV6 = false
@@ -102,6 +108,23 @@ BarWidget {
         refreshInterfaces()
         refreshPublicInfo()
         refreshPublicInfoV6()
+    }
+
+    // Settings are the only way this flips at runtime (there's no separate
+    // UI toggle) — clearing stale results here means turning the lookup
+    // back on doesn't briefly show the last data fetched before it was
+    // disabled, and turning it off doesn't leave a stale error/IP behind
+    // for a section the panel is about to hide.
+    onShowPublicIPChanged: {
+        if (root.showPublicIP) {
+            root.refreshPublicInfo()
+            root.refreshPublicInfoV6()
+        } else {
+            root.publicInfo = null
+            root.publicInfoV6 = null
+            root.lastError = ""
+            root.lastErrorV6 = ""
+        }
     }
 
     implicitWidth: button.implicitWidth

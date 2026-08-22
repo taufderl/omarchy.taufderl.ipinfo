@@ -27,6 +27,7 @@ Panel {
 
     property var publicInfoV6: null
     property bool loadingV6: false
+    property bool showPublicIP: true
 
     signal refreshRequested()
 
@@ -109,6 +110,12 @@ Panel {
                 }
 
                 // ---- Public IP ----------------------------------------
+                Column {
+                    id: publicIPSection
+                    visible: root.showPublicIP
+                    width: parent.width
+                    spacing: Style.space(10)
+
                 Text {
                     width: parent.width
                     text: "Public IP"
@@ -244,6 +251,8 @@ Panel {
                     color: root.contentForeground
                     opacity: 0.1
                 }
+
+                } // publicIPSection
 
                 // ---- Local interfaces --------------------------------
                 Text {

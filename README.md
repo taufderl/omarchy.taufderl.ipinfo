@@ -43,6 +43,11 @@ Both ship by default on Omarchy. No other external dependencies.
 - ipinfo.io's free tier is rate-limited, so keep `pollSeconds` at 30 or
   above.
 
+**Privacy note:** whenever the public-IP lookup is enabled, ipinfo.io (and
+v6.ipinfo.io) sees the request's source IP address on every poll, the same
+as visiting either URL in a browser would. Turn off `showPublicIP` for a
+local-interfaces-only widget that never makes an outbound request.
+
 ## Install
 
 ```sh
@@ -57,6 +62,7 @@ Settings are edited through Setup → Plugins (or directly in
 | Setting | Description | Default |
 |---|---|---|
 | `pollSeconds` | How often to re-scan interfaces and re-query ipinfo.io | `300` |
+| `showPublicIP` | Look up public IP/geolocation via ipinfo.io (off = local-only, no outbound requests) | `true` |
 | `showLoopback` | Include the loopback interface (`lo`) | `false` |
 | `showIPv6` | Include IPv6 addresses | `true` |
 | `showDocker` | Include Docker-created interfaces (`docker0`, `br-*`, `veth*`) | `false` |

@@ -26,6 +26,13 @@
         "defaultValue": 300
       },
       {
+        "key": "showPublicIP",
+        "type": "boolean",
+        "label": "Look up public IP (via ipinfo.io)",
+        "description": "Queries ipinfo.io/v6.ipinfo.io for your public IPv4/IPv6 and rough geolocation. Disable for a local-interfaces-only widget that makes no outbound requests.",
+        "defaultValue": true
+      },
+      {
         "key": "showLoopback",
         "type": "boolean",
         "label": "Show loopback (lo)",
