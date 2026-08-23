@@ -21,10 +21,11 @@ machine's data)*
 ## Requires
 
 - `ip` (iproute2) — reads local interface addresses, read-only, no network access.
+- `curl` — fetches the public IP/geolocation JSON.
 - `wl-copy` (wl-clipboard) — writes an address to the clipboard when you click
   its copy button.
 
-Both ship by default on Omarchy. No other external dependencies.
+All three ship by default on Omarchy. No other external dependencies.
 
 ## Data sources
 

@@ -111,60 +111,56 @@ function sanitizeInfo(info) {
     }
 }
 
-function fetchJson(url, hostLabel, callback) {
-    var xhr = new XMLHttpRequest()
-    var settled = false
-    var aborted = false
-    xhr.open("GET", url)
-    xhr.setRequestHeader("Accept", "application/json")
-    xhr.timeout = 8000
-    xhr.ontimeout = function() {
-        if (settled) return
-        settled = true
-        callback(null, hostLabel + " request timed out")
-    }
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState === XMLHttpRequest.HEADERS_RECEIVED) {
-            var len = parseInt(xhr.getResponseHeader("Content-Length") || "0", 10)
-            if (len > MAX_RESPONSE_BYTES) {
-                aborted = true
-                xhr.abort()
-            }
-            return
-        }
-        if (xhr.readyState === XMLHttpRequest.DONE) {
-            if (settled) return
-            settled = true
-            if (aborted) {
-                callback(null, hostLabel + " response too large")
-                return
-            }
-            if (xhr.status === 200) {
-                if (xhr.responseText.length > MAX_RESPONSE_BYTES) {
-                    callback(null, hostLabel + " response too large")
-                    return
-                }
-                try {
-                    callback(JSON.parse(xhr.responseText), null)
-                } catch (e) {
-                    callback(null, "Failed to parse " + hostLabel + " response")
-                }
-            } else {
-                callback(null, hostLabel + " error (" + xhr.status + ")")
-            }
-        }
-    }
-    xhr.send()
+// QML's own XMLHttpRequest has no way to abort mid-download: even with a
+// Content-Length pre-check, a chunked (or falsely-labeled) response is
+// still fully materialized into responseText before onreadystatechange
+// ever reaches DONE, so a check made there runs after the damage is
+// already done. curl's --max-filesize genuinely aborts the transfer
+// itself once the byte count is exceeded, Content-Length or not — so
+// requests go through a curl subprocess (via a QML Process — see
+// BarWidget.qml) instead. The status is appended to stdout and split off
+// here rather than using curl's own -f, so a non-200 response still
+// surfaces as a specific, readable error message.
+var STATUS_SENTINEL = "\n@@OMARCHY_HTTP_STATUS@@"
+
+// Both URLs are fixed https:// constants, never user-configurable, so
+// there's no legitimate reason to let curl fall back to plain http here.
+function curlArgsFor(url) {
+    return ["curl", "-sS",
+        "--proto", "=https", "--proto-redir", "=https",
+        "--max-filesize", String(MAX_RESPONSE_BYTES),
+        "--max-time", "8",
+        "-H", "Accept: application/json",
+        "-w", STATUS_SENTINEL + "%{http_code}",
+        "--", url]
 }
 
-function fetchPublicInfo(callback) {
-    fetchJson(PUBLIC_IP_URL_V4, "ipinfo.io", function(info, error) {
-        callback(sanitizeInfo(info), error)
-    })
+function curlArgsV4() {
+    return curlArgsFor(PUBLIC_IP_URL_V4)
 }
 
-function fetchPublicInfoV6(callback) {
-    fetchJson(PUBLIC_IP_URL_V6, "v6.ipinfo.io", function(info, error) {
-        callback(sanitizeInfo(info), error)
-    })
+function curlArgsV6() {
+    return curlArgsFor(PUBLIC_IP_URL_V6)
+}
+
+// Turns one curl Process's (exitCode, stdout) into {info, error} — info
+// is already sanitized (see sanitizeInfo() above), so callers never need
+// to sanitize again.
+function interpretCurlResult(exitCode, rawOutput, hostLabel) {
+    if (exitCode === 63) return { info: null, error: hostLabel + " response too large" }
+    if (exitCode === 28) return { info: null, error: hostLabel + " request timed out" }
+    if (exitCode !== 0) return { info: null, error: "Could not reach " + hostLabel }
+
+    var idx = rawOutput.lastIndexOf(STATUS_SENTINEL)
+    if (idx === -1) return { info: null, error: "Failed to parse " + hostLabel + " response" }
+    var status = parseInt(rawOutput.slice(idx + STATUS_SENTINEL.length), 10) || 0
+    var body = rawOutput.slice(0, idx)
+
+    if (status !== 200) return { info: null, error: hostLabel + " error (" + status + ")" }
+    if (body.length > MAX_RESPONSE_BYTES) return { info: null, error: hostLabel + " response too large" }
+    try {
+        return { info: sanitizeInfo(JSON.parse(body)), error: null }
+    } catch (e) {
+        return { info: null, error: "Failed to parse " + hostLabel + " response" }
+    }
 }

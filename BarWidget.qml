@@ -74,15 +74,8 @@ BarWidget {
         if (!root.showPublicIP) return
         if (root.loading) return
         root.loading = true
-        IPInfo.fetchPublicInfo(function(info, error) {
-            root.loading = false
-            if (info) {
-                root.publicInfo = info
-                root.lastError = ""
-            } else {
-                root.lastError = error || "Failed to reach ipinfo.io"
-            }
-        })
+        publicInfoProc.command = IPInfo.curlArgsV4()
+        publicInfoProc.running = true
     }
 
     // v6.ipinfo.io only answers over IPv6, so failing here is the normal,
@@ -92,16 +85,8 @@ BarWidget {
         if (!root.showPublicIP) return
         if (root.loadingV6) return
         root.loadingV6 = true
-        IPInfo.fetchPublicInfoV6(function(info, error) {
-            root.loadingV6 = false
-            if (info) {
-                root.publicInfoV6 = info
-                root.lastErrorV6 = ""
-            } else {
-                root.publicInfoV6 = null
-                root.lastErrorV6 = error || "Failed to reach v6.ipinfo.io"
-            }
-        })
+        publicInfoV6Proc.command = IPInfo.curlArgsV6()
+        publicInfoV6Proc.running = true
     }
 
     function refresh() {
@@ -148,6 +133,46 @@ BarWidget {
                     showIPv6: root.showIPv6,
                     showDocker: root.showDocker
                 })
+            }
+        }
+    }
+
+    property string _publicInfoOutput: ""
+    property string _publicInfoV6Output: ""
+
+    // curl (not XMLHttpRequest) so a hostile/chunked response can actually
+    // be aborted mid-download by --max-filesize instead of only being
+    // rejected after QML has already buffered all of it — see Model.js's
+    // curlArgsFor()/interpretCurlResult().
+    Process {
+        id: publicInfoProc
+        command: []
+        stdout: StdioCollector { id: publicInfoStdout; waitForEnd: true; onStreamFinished: root._publicInfoOutput = text }
+        onExited: function(exitCode) {
+            root.loading = false
+            var result = IPInfo.interpretCurlResult(exitCode, String(publicInfoStdout.text || root._publicInfoOutput || ""), "ipinfo.io")
+            if (result.info) {
+                root.publicInfo = result.info
+                root.lastError = ""
+            } else {
+                root.lastError = result.error || "Failed to reach ipinfo.io"
+            }
+        }
+    }
+
+    Process {
+        id: publicInfoV6Proc
+        command: []
+        stdout: StdioCollector { id: publicInfoV6Stdout; waitForEnd: true; onStreamFinished: root._publicInfoV6Output = text }
+        onExited: function(exitCode) {
+            root.loadingV6 = false
+            var result = IPInfo.interpretCurlResult(exitCode, String(publicInfoV6Stdout.text || root._publicInfoV6Output || ""), "v6.ipinfo.io")
+            if (result.info) {
+                root.publicInfoV6 = result.info
+                root.lastErrorV6 = ""
+            } else {
+                root.publicInfoV6 = null
+                root.lastErrorV6 = result.error || "Failed to reach v6.ipinfo.io"
             }
         }
     }
