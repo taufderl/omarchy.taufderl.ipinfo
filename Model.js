@@ -27,13 +27,17 @@ function isDockerInterface(name) {
     return DOCKER_IFACE_PATTERN.test(String(name || ""))
 }
 
-// `ip -j addr show` output is normally a few KB even with dozens of
-// interfaces. The Process running it pipes through `head -c` (see
-// ifaceCommand() below) so a swapped-out/hostile `ip` can't grow the
-// shared shell by flooding stdout; these record/field caps are the
-// second layer, bounding what gets retained even from a well-formed but
-// enormous JSON body that squeaked in under the byte cap.
-var MAX_IFACE_BYTES = 1048576
+// `ip -j addr show` output is normally a few KB (under 5KB even on a
+// machine with several Docker containers running) and stays under 75KB
+// even at MAX_INTERFACES/MAX_ADDRESSES_PER_IFACE below with every
+// optional field iproute2 emits populated. 128KiB keeps comfortable
+// headroom over that worst case without leaving the cap so loose it
+// stops meaning anything. The Process running it pipes through
+// `head -c` (see ifaceCommand() below) so a swapped-out/hostile `ip`
+// can't grow the shared shell by flooding stdout; the record/field caps
+// are the second layer, bounding what gets retained even from a
+// well-formed but enormous JSON body that squeaked in under the byte cap.
+var MAX_IFACE_BYTES = 131072
 var MAX_INTERFACES = 128
 var MAX_ADDRESSES_PER_IFACE = 32
 
