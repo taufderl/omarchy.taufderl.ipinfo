@@ -27,6 +27,20 @@ function isDockerInterface(name) {
     return DOCKER_IFACE_PATTERN.test(String(name || ""))
 }
 
+// `ip -j addr show` output is normally a few KB even with dozens of
+// interfaces. The Process running it pipes through `head -c` (see
+// ifaceCommand() below) so a swapped-out/hostile `ip` can't grow the
+// shared shell by flooding stdout; these record/field caps are the
+// second layer, bounding what gets retained even from a well-formed but
+// enormous JSON body that squeaked in under the byte cap.
+var MAX_IFACE_BYTES = 1048576
+var MAX_INTERFACES = 128
+var MAX_ADDRESSES_PER_IFACE = 32
+
+function ifaceCommand() {
+    return ["sh", "-c", "ip -j addr show | head -c " + MAX_IFACE_BYTES]
+}
+
 // addr_info entries carry family "inet" / "inet6"; everything else
 // (link-local scope, etc.) is left in so the caller can filter.
 function parseInterfaces(jsonText, opts) {
@@ -44,7 +58,7 @@ function parseInterfaces(jsonText, opts) {
     if (!Array.isArray(raw)) return []
 
     var result = []
-    for (var i = 0; i < raw.length; i++) {
+    for (var i = 0; i < raw.length && result.length < MAX_INTERFACES; i++) {
         var link = raw[i]
         var isLoopback = Array.isArray(link.flags) && link.flags.indexOf("LOOPBACK") !== -1
         if (isLoopback && !showLoopback) continue
@@ -52,21 +66,21 @@ function parseInterfaces(jsonText, opts) {
 
         var addrInfo = link.addr_info || []
         var addresses = []
-        for (var j = 0; j < addrInfo.length; j++) {
+        for (var j = 0; j < addrInfo.length && addresses.length < MAX_ADDRESSES_PER_IFACE; j++) {
             var a = addrInfo[j]
             if (a.family === "inet6" && !showIPv6) continue
             if (!a.local) continue
             addresses.push({
                 family: a.family === "inet6" ? "6" : "4",
-                address: a.local,
+                address: sanitizeField(a.local),
                 prefixlen: a.prefixlen,
-                scope: a.scope || ""
+                scope: sanitizeField(a.scope || "")
             })
         }
         if (addresses.length === 0) continue
 
         result.push({
-            name: link.ifname || ("if" + i),
+            name: sanitizeField(link.ifname || ("if" + i)),
             up: link.operstate === "UP" || (Array.isArray(link.flags) && link.flags.indexOf("UP") !== -1),
             addresses: addresses
         })

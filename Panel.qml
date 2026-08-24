@@ -295,6 +295,7 @@ Panel {
 
                             Text {
                                 text: ifaceBlock.iface.name
+                                textFormat: Text.PlainText
                                 color: root.contentForeground
                                 font.family: root.bar ? root.bar.fontFamily : Style.font.family
                                 font.pixelSize: 13
@@ -312,6 +313,7 @@ Panel {
                                 Text {
                                     width: parent.width - addrCopyBtn.width - Style.space(6)
                                     text: modelData.address
+                                    textFormat: Text.PlainText
                                     color: root.contentForeground
                                     opacity: 0.85
                                     font.family: root.bar ? root.bar.fontFamily : Style.font.family

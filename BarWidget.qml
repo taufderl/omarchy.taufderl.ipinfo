@@ -120,10 +120,13 @@ BarWidget {
 
     Component.onCompleted: refresh()
 
+    // Piped through `head -c` (IPInfo.ifaceCommand()) so the producer itself
+    // is capped — a swapped-out/hostile `ip` can't grow the shared shell by
+    // flooding stdout; see Model.js's MAX_IFACE_BYTES.
     Process {
         id: ifaceProc
         running: false
-        command: ["ip", "-j", "addr", "show"]
+        command: IPInfo.ifaceCommand()
         stdout: StdioCollector {
             id: ifaceStdout
             waitForEnd: true
