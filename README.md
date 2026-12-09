@@ -52,7 +52,7 @@ local-interfaces-only widget that never makes an outbound request.
 ## Install
 
 ```sh
-omarchy plugin add git@github.com:taufderl/omarchy.taufderl.ipinfo.git --enable
+omarchy plugin add https://github.com/taufderl/omarchy.taufderl.ipinfo.git --enable
 ```
 
 ## Configure
